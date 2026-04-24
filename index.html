@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TheosLogos | Arquiteto Homilético Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --logos-blue: #1a365d; --logos-gold: #c5a059; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; color: #1a202c; }
+        .serif { font-family: 'Crimson Pro', serif; }
+        .sidebar { background: #1a1c1e; border-right: 1px solid #2d3748; }
+        .paper { 
+            background: #fff; 
+            min-height: 29.7cm; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-top: 6px solid var(--logos-blue);
+        }
+        .time-tag { background: #edf2f7; color: #2d3748; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+        .ref-box { background: #f8fafc; border-left: 3px solid var(--logos-gold); padding: 0.5rem 1rem; margin: 0.5rem 0; font-style: italic; }
+        @media print { .no-print { display: none; } .paper { box-shadow: none; margin: 0; width: 100%; } }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row min-h-screen">
+
+    <aside class="sidebar w-full md:w-[420px] text-white p-8 no-print flex-shrink-0 overflow-y-auto">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 bg-blue-700 rounded flex items-center justify-center font-bold text-xl text-white">Ω</div>
+            <h1 class="text-xl font-bold tracking-tighter">THEOSLOGOS <span class="block text-[10px] text-blue-400 tracking-[0.3em] font-normal uppercase">Gerador de Sermões IA</span></h1>
+        </div>
+
+        <div class="space-y-5">
+            <div>
+                <label class="block text-[10px] uppercase font-bold text-gray-500 mb-2 tracking-widest">Referência Bíblica Base</label>
+                <input type="text" id="ref" placeholder="Ex: Efésios 2:8-10" class="w-full bg-zinc-800 border-none p-3 rounded text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-[10px] uppercase font-bold text-gray-500 mb-2 tracking-widest">Tema Central</label>
+                <input type="text" id="tema" placeholder="Ex: Salvação Somente pela Graça" class="w-full bg-zinc-800 border-none p-3 rounded text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-gray-500 mb-2 tracking-widest">Tipo de Sermão</label>
+                    <select id="tipo" class="w-full bg-zinc-800 border-none p-3 rounded text-[12px] outline-none">
+                        <option value="Expositivo">Expositivo</option>
+                        <option value="Temático">Temático</option>
+                        <option value="Textual">Textual</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase font-bold text-gray-500 mb-2 tracking-widest">Nível de Linguagem</label>
+                    <select id="nivel" class="w-full bg-zinc-800 border-none p-3 rounded text-[12px] outline-none">
+                        <option value="Simples">Acessível / Simples</option>
+                        <option value="Equilibrado">Equilibrado</option>
+                        <option value="Profundo">Exegético / Profundo</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="gerarSermaoCompleto()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-4 rounded shadow-lg transition-all flex items-center justify-center gap-2 mt-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M11.3 1.047a1 1 0 01.897.95s.003.018.003.05c0 .02.003.047.003.08v.063c0 .034.004.073.004.12s.005.103.005.163c0 .12.006.27.006.46 0 .38.007.917.007 1.623v.477a.5.5 0 01-1 0v-.477c0-.706-.007-1.243-.007-1.623 0-.19-.006-.34-.006-.46a2.44 2.44 0 00-.005-.163c0-.047-.004-.086-.004-.12a.553.553 0 00-.003-.063l-.003-.08a1.001 1.001 0 01.897-.95zm-6 2a1 1 0 011 1v9a1 1 0 11-2 0v-9a1 1 0 011-1z" clip-rule="evenodd" />
+                </svg>
+                GERAR MANUSCRITO
+            </button>
+
+            <div class="pt-6 border-t border-zinc-700 space-y-2">
+                <button onclick="copiar()" class="w-full text-xs text-zinc-400 hover:text-white py-2 flex items-center justify-center gap-2">
+                    <span>COPIAR TEXTO</span>
+                </button>
+                <button onclick="window.print()" class="w-full text-xs text-zinc-400 hover:text-white py-2 flex items-center justify-center gap-2">
+                    <span>IMPRIMIR / PDF</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-grow p-4 md:p-12 overflow-y-auto bg-gray-100">
+        <div id="loader" class="hidden text-center py-40">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-blue-900 mx-auto mb-4"></div>
+            <p class="serif italic text-gray-500">Organizando pensamentos e estruturando a verdade bíblica...</p>
+        </div>
+
+        <div id="placeholder" class="h-full flex flex-col items-center justify-center text-gray-400">
+            <span class="text-6xl mb-4">📖</span>
+            <p>Preencha os campos ao lado para começar.</p>
+        </div>
+
+        <div id="manuscrito" class="hidden max-w-[21cm] mx-auto paper p-10 md:p-20 transition-all">
+            <header class="text-center mb-12 border-b border-gray-100 pb-10">
+                <div class="flex justify-center gap-4 mb-6 no-print">
+                    <span id="tagNivel" class="text-[9px] font-bold bg-blue-50 text-blue-800 px-3 py-1 rounded-full border border-blue-200 uppercase">Profundo</span>
+                    <span id="tagTempo" class="text-[9px] font-bold bg-gray-50 text-gray-600 px-3 py-1 rounded-full border border-gray-200 uppercase">Duração: 30 Minutos</span>
+                </div>
+                <h1 id="outTema" class="serif text-4xl font-bold text-gray-900 leading-tight">--</h1>
+                <p id="outRef" class="serif text-2xl text-blue-800 italic mt-2">--</p>
+                <p id="outTipo" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-4 border-t pt-4 inline-block">Sermão Expositivo</p>
+            </header>
+
+            <div id="corpo" class="serif text-xl text-gray-800 leading-relaxed space-y-10">
+                </div>
+
+            <footer class="mt-20 pt-10 border-t border-gray-100 text-center text-gray-400 text-sm italic">
+                TheosLogos Homiletics Software - "O obreiro que não tem do que se envergonhar"
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        function gerarSermaoCompleto() {
+            const ref = document.getElementById('ref').value;
+            const tema = document.getElementById('tema').value;
+            const tipo = document.getElementById('tipo').value;
+            const nivel = document.getElementById('nivel').value;
+
+            if(!ref || !tema) return alert("Por favor, insira o Texto Bíblico e o Tema.");
+
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('manuscrito').classList.add('hidden');
+            document.getElementById('loader').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                document.getElementById('manuscrito').classList.remove('hidden');
+                
+                document.getElementById('outTema').innerText = tema;
+                document.getElementById('outRef').innerText = ref;
+                document.getElementById('outTipo').innerText = "Sermão " + tipo;
+                document.getElementById('tagNivel').innerText = nivel;
+
+                renderizarManuscrito(ref, tema, nivel);
+            }, 1800);
+        }
+
+        function renderizarManuscrito(ref, tema, nivel) {
+            const container = document.getElementById('corpo');
+            let notasExegese = nivel === 'Profundo' ? 
+                `<div class="ref-box"><strong>Nota Original:</strong> Análise do texto grego/hebraico revela nuances sobre a imutabilidade de Deus.</div>` : 
+                `<div class="ref-box"><strong>Exemplo Prático:</strong> Imagine uma âncora que segura um barco em uma tempestade forte.</div>`;
+
+            container.innerHTML = `
+                <section>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="time-tag">00-05 min</span>
+                        <h3 class="font-bold text-sm uppercase text-gray-400 tracking-widest">I. Introdução e Conexão</h3>
+                    </div>
+                    <p>Iniciamos nossa jornada em <strong>${ref}</strong>. O tema de hoje, <em>"${tema}"</em>, não é apenas um conceito, mas o fundamento da nossa esperança. O mundo nos oferece incertezas, mas a Palavra nos oferece rocha firme.</p>
+                </section>
+
+                <section>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="time-tag">05-13 min</span>
+                        <h3 class="font-bold text-sm uppercase text-gray-400 tracking-widest">II. O Fundamento da Verdade</h3>
+                    </div>
+                    <p class="mb-4"><strong>Ponto 1:</strong> A base bíblica em ${ref} nos mostra que ${tema} provém diretamente da vontade soberana de Deus.</p>
+                    ${notasExegese}
+                    <p class="text-gray-600 text-lg">Subtópico A: Por que este texto foi escrito originalmente? (Contexto histórico).</p>
+                    <p class="text-gray-600 text-lg">Subtópico B: Como este texto conversa com nossa realidade atual?</p>
+                </section>
+
+                <section>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="time-tag">13-21 min</span>
+                        <h3 class="font-bold text-sm uppercase text-gray-400 tracking-widest">III. O Conflito e a Graça</h3>
+                    </div>
+                    <p class="mb-4"><strong>Ponto 2:</strong> Enfrentamos resistências para viver ${tema}. Nossa natureza humana muitas vezes tenta buscar seus próprios caminhos.</p>
+                    <div class="ref-box text-sm">Referência de Apoio: Romanos 12:2 ou João 14:6</div>
+                    <p class="mt-4"><strong>A Ponte Cristocêntrica:</strong> É em Cristo que ${ref} encontra seu "Sim" e seu "Amém". Sem Ele, o tema seria apenas teoria; com Ele, torna-se vida.</p>
+                </section>
+
+                <section>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="time-tag">21-26 min</span>
+                        <h3 class="font-bold text-sm uppercase text-gray-400 tracking-widest">IV. Aplicação Prática</h3>
+                    </div>
+                    <p>A pergunta que o Espírito Santo nos faz através de ${ref} é: <em>Como você sairá daqui hoje?</em></p>
+                    <ul class="list-disc ml-6 space-y-2 mt-4 text-gray-700">
+                        <li>Decisão 1: Rendição à vontade de Deus revelada no texto.</li>
+                        <li>Decisão 2: Mudança de atitude prática em relação ao próximo.</li>
+                    </ul>
+                </section>
+
+                <section class="bg-gray-50 p-8 rounded-lg border-l-4 border-blue-900">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="time-tag">26-30 min</span>
+                        <h3 class="font-bold text-sm uppercase text-blue-900 tracking-widest">V. Conclusão e Apelo</h3>
+                    </div>
+                    <p class="italic text-2xl mb-4">"A verdade de Deus em ${ref} nos liberta para uma vida de ${tema}."</p>
+                    <p class="font-bold">Oração Final:</p>
+                    <p class="text-base text-gray-600 italic">Interceda para que os frutos desta mensagem permaneçam no coração da igreja durante toda a semana.</p>
+                </section>
+            `;
+        }
+
+        function copiar() {
+            const texto = document.getElementById('manuscrito').innerText;
+            navigator.clipboard.writeText(texto);
+            alert("Esboço completo copiado!");
+        }
+    </script>
+</body>
+</html>
